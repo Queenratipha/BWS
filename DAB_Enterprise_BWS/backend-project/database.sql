@@ -1,0 +1,37 @@
+-- DAB Enterprise Ltd Database Schema
+CREATE DATABASE IF NOT EXISTS dab_enterprise;
+USE dab_enterprise;
+
+CREATE TABLE IF NOT EXISTS users (
+  UserID INT AUTO_INCREMENT PRIMARY KEY,
+  Username VARCHAR(100) NOT NULL UNIQUE,
+  Password VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS product (
+  ProductID INT AUTO_INCREMENT PRIMARY KEY,
+  ProductName VARCHAR(150) NOT NULL,
+  Category VARCHAR(100) NOT NULL,
+  Quantity INT NOT NULL,
+  UnitPrice DECIMAL(10,2) NOT NULL,
+  TotalPrice DECIMAL(10,2) GENERATED ALWAYS AS (Quantity * UnitPrice) STORED
+);
+
+CREATE TABLE IF NOT EXISTS sales (
+  SaleID INT AUTO_INCREMENT PRIMARY KEY,
+  ProductID INT NOT NULL,
+  SoldQuantity INT NOT NULL,
+  SoldUnitPrice DECIMAL(10,2) NOT NULL,
+  SoldTotalPrice DECIMAL(10,2) GENERATED ALWAYS AS (SoldQuantity * SoldUnitPrice) STORED,
+  SalesDate DATE NOT NULL,
+  FOREIGN KEY (ProductID) REFERENCES product(ProductID) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS stockstatus (
+  StockID INT AUTO_INCREMENT PRIMARY KEY,
+  ProductID INT NOT NULL UNIQUE,
+  AvailableQuantity INT NOT NULL,
+  SoldQuantity INT NOT NULL DEFAULT 0,
+  RemainingQuantity INT GENERATED ALWAYS AS (AvailableQuantity - SoldQuantity) STORED,
+  FOREIGN KEY (ProductID) REFERENCES product(ProductID) ON DELETE CASCADE
+);
